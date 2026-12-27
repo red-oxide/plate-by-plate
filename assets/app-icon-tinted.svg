@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+SPDX-FileCopyrightText: 2026 Chris Palmer <chris@red-oxide.org>
+SPDX-License-Identifier: CC-BY-SA-4.0
+-->
+<!-- Plate by Plate app icon, tinted variant (grayscale): a fork and knife on a plate whose rim is a
+     progress ring, the unfilled part
+     stitched like a baseball seam. Full-bleed 1024×1024; iOS rounds the corners. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <rect width="1024" height="1024" fill="#000000"/>
+  <circle cx="512" cy="512" r="330" fill="none" stroke="#FFFFFF" stroke-opacity="0.22" stroke-width="56"/>
+  <circle cx="512" cy="512" r="330" fill="none" stroke="#FFFFFF" stroke-width="56" stroke-linecap="round" stroke-dasharray="1452 3000" transform="rotate(-90 512 512)"/>
+  <g fill="none" stroke="#9A9A9A" stroke-width="9" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M164 553 L186 564 L204 547"/>
+    <path d="M163 480 L182 495 L203 482"/>
+    <path d="M178 408 L193 427 L216 419"/>
+    <path d="M207 341 L218 362 L242 359"/>
+    <path d="M249 281 L255 304 L280 307"/>
+    <path d="M303 231 L304 256 L327 263"/>
+    <path d="M366 194 L362 218 L383 230"/>
+    <path d="M435 170 L426 193 L445 209"/>
+  </g>
+  <g transform="translate(-14 0)">
+    <path d="M391 350 V457 M430 350 V457 M469 350 V457 M391 457 C391 522 469 522 469 457 M430 457 V678" fill="none" stroke="#FFFFFF" stroke-width="25" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M600 350 V674 M600 350 C660 380 664 470 648 524 H600 Z" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>
