@@ -1,0 +1,57 @@
+# SPDX-FileCopyrightText: 2026 Chris Palmer <chris@red-oxide.org>
+# SPDX-License-Identifier: MPL-2.0
+
+# XcodeGen spec: run `xcodegen` in this directory to create PlateByPlate.xcodeproj.
+name: PlateByPlate
+options:
+  bundleIdPrefix: org.red-oxide
+  deploymentTarget:
+    iOS: "18.0"
+  createIntermediateGroups: true
+
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "26.0.0"
+    CURRENT_PROJECT_VERSION: "26000000"
+    DEVELOPMENT_TEAM: "" # set to your Apple team ID
+    CODE_SIGN_STYLE: Automatic
+
+packages:
+  PlateCore:
+    path: Packages/PlateCore
+
+targets:
+  PlateByPlate:
+    type: application
+    platform: iOS
+    sources:
+      - PlateByPlate
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: org.red-oxide.plate-by-plate
+        # iPhone only for now. Set per target: XcodeGen gives each iOS target
+        # "1,2" (iPhone and iPad), which overrides a project-wide setting.
+        TARGETED_DEVICE_FAMILY: "1"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+    dependencies:
+      - package: PlateCore
+    info:
+      path: PlateByPlate/Info.plist
+      properties:
+        CFBundleDisplayName: Plate by Plate
+        # From the build settings: XcodeGen otherwise writes a fixed "1.0" (1).
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+
+schemes:
+  PlateByPlate:
+    build:
+      targets:
+        PlateByPlate: all
+    test:
+      targets:
+        - package: PlateCore/PlateCoreTests
