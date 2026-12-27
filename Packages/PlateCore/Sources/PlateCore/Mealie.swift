@@ -40,7 +40,7 @@ public struct MealieRecipe: Decodable, Identifiable, Sendable {
 
   private struct RawNutrition: Decodable {
     let calories, proteinContent, carbohydrateContent, fatContent, saturatedFatContent: String?
-    let fiberContent, sugarContent, sodiumContent, cholesterolContent: String?
+    let transFatContent, fiberContent, sugarContent, sodiumContent, cholesterolContent: String?
   }
 
   public init(from decoder: any Decoder) throws {
@@ -55,7 +55,8 @@ public struct MealieRecipe: Decodable, Identifiable, Sendable {
     let text: [(Nutrient, String?)] = [
       (.calories, raw?.calories), (.protein, raw?.proteinContent),
       (.carbohydrates, raw?.carbohydrateContent), (.fat, raw?.fatContent),
-      (.saturatedFat, raw?.saturatedFatContent), (.fiber, raw?.fiberContent),
+      (.saturatedFat, raw?.saturatedFatContent), (.transFat, raw?.transFatContent),
+      (.fiber, raw?.fiberContent),
       (.sugar, raw?.sugarContent), (.sodium, raw?.sodiumContent),
       (.cholesterol, raw?.cholesterolContent),
     ]

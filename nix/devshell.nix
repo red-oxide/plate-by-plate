@@ -7,15 +7,17 @@ _: {
       pkgs,
       lib,
       config,
+      craneLib,
       ...
     }:
     {
-      # XcodeGen generates the Xcode project; Xcode itself comes from Apple.
-      # On Linux, Swift runs the tests of Packages/PlateCore
-      # (`just test`); on a Mac, Xcode's Swift does.
-      devShells.default = pkgs.mkShell {
+      # The Rust toolchain the server builds with. XcodeGen generates the Xcode
+      # project; Xcode itself comes from Apple. On Linux, Swift runs the tests
+      # of Packages/PlateCore (`just test`); on a Mac, Xcode's Swift does.
+      devShells.default = craneLib.devShell {
         packages = [
           config.treefmt.build.wrapper
+          pkgs.cargo-deny
           pkgs.just
           pkgs.reuse
         ]

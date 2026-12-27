@@ -13,6 +13,8 @@ SPDX-License-Identifier = "MPL-2.0"
 path = [
   ".tack/.gitignore",
   ".tack/pins.lock.json",
+  "Cargo.lock",
+  "fixtures/*.json",
   "PlateByPlate/Assets.xcassets/Contents.json",
   "PlateByPlate/Assets.xcassets/AppIcon.appiconset/Contents.json",
 ]

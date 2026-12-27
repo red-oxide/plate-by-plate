@@ -1,0 +1,51 @@
+{
+  "foods": [
+    {
+      "id": "6f1c2b0e-3a51-4c55-9d0f-0d6f6f0a7b11",
+      "name": "Skyr, Vanilla",
+      "brand": "Café Dairy",
+      "serving": "1 cup (170 g)",
+      "nutrition": {
+        "calories": 120,
+        "protein": 17,
+        "calcium": 190
+      },
+      "nicknames": [
+        "usual yogurt"
+      ],
+      "version": 2
+    }
+  ],
+  "entries": [
+    {
+      "id": "0b8d5a52-7f0e-4d0c-8a3e-5b1f0f9f2c22",
+      "date": "2026-12-27T13:00:00Z",
+      "name": "Skyr, Vanilla",
+      "servings": 1.5,
+      "nutrition": {
+        "calories": 120,
+        "protein": 17
+      },
+      "foodID": "6f1c2b0e-3a51-4c55-9d0f-0d6f6f0a7b11",
+      "version": 1
+    },
+    {
+      "id": "d2a3f9c4-1b1a-4f39-a5a2-9e0c7a5f3d33",
+      "date": "2026-12-27T17:30:00Z",
+      "name": "Burritos",
+      "servings": 1,
+      "nutrition": {
+        "calories": 300,
+        "sodium": 630
+      },
+      "recipeSlug": "burritos",
+      "version": 3
+    }
+  ],
+  "deletedFoods": [
+    "aa1f0c58-52c4-4a0b-9a53-3f6d1f1f4e44"
+  ],
+  "deletedEntries": [],
+  "next": 7,
+  "more": false
+}

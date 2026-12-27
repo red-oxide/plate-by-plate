@@ -1,6 +1,9 @@
 # SPDX-FileCopyrightText: 2026 Chris Palmer <chris@red-oxide.org>
 # SPDX-License-Identifier: MPL-2.0
 
+# Cargo builds here.
+/target
+
 # XcodeGen generates these from project.yml.
 *.xcodeproj
 PlateByPlate/Info.plist
