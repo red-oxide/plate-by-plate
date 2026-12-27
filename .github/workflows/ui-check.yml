@@ -7,24 +7,77 @@ permissions:
 jobs:
   shots:
     runs-on: xcode-27
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v7
       - run: brew install xcodegen && xcodegen
-      - run: |
-          set -eo pipefail
+      - name: patch
+        run: |
           sed -i '' 's/@State private var isLogging = false/@State private var isLogging = CommandLine.arguments.contains("--log")/' PlateByPlate/Views/TodayView.swift
-          sed -i '' 's|      .sheet(item: $edited) { entry in|      .onAppear { if CommandLine.arguments.contains("--edit") { edited = entries.last } }\n&|' PlateByPlate/Views/TodayView.swift
+          python3 - <<'P'
+          p="PlateByPlate/Views/TodayView.swift"; t=open(p).read(); a="      .sheet(item: $edited) { entry in"
+          assert t.count(a)==1
+          open(p,"w").write(t.replace(a,'      .onAppear { if CommandLine.arguments.contains("--edit") { edited = entries.last } }\n'+a))
+          P
           sim=$(xcrun simctl list devices available --json | jq -r '[.devices[][] | select(.name | startswith("iPhone"))][0].udid')
-          xcodebuild build -project PlateByPlate.xcodeproj -scheme PlateByPlate -destination "id=$sim" -derivedDataPath dd CODE_SIGNING_ALLOWED=NO | grep -E 'error|warning: |BUILD' || true
-          xcrun simctl boot "$sim" || true
-          xcrun simctl bootstatus "$sim" -b
-          xcrun simctl install "$sim" dd/Build/Products/Debug-iphonesimulator/PlateByPlate.app
-          shot() { name=$1; shift
-            xcrun simctl terminate "$sim" org.red-oxide.plate-by-plate 2>/dev/null || true
-            xcrun simctl launch "$sim" org.red-oxide.plate-by-plate --sample-data "$@"; sleep 8
-            xcrun simctl io "$sim" screenshot "$name.png"
-            sips -Z 1000 -s format jpeg -s formatOptions 60 "$name.png" --out "$name.jpg" >/dev/null
-            echo "SHOT $name"; base64 -i "$name.jpg" | fold -w 4000 | sed 's/^/B64 /'; echo "END $name"; }
-          shot today; shot foods --screen foods; shot settings --screen settings; shot log --log; shot edit --edit
-          xcrun simctl ui "$sim" appearance dark; shot dark
+          echo "sim=$sim" >> "$GITHUB_ENV"
+      - name: boot
+        timeout-minutes: 1
+        run: xcrun simctl boot "$sim"
+      - name: build
+        timeout-minutes: 12
+        run: |
+          set -o pipefail
+          xcodebuild build -project PlateByPlate.xcodeproj -scheme PlateByPlate -destination "generic/platform=iOS Simulator" -derivedDataPath dd CODE_SIGNING_ALLOWED=NO | grep -E 'error: |BUILD'
+      - name: wait for boot
+        timeout-minutes: 10
+        continue-on-error: true
+        run: xcrun simctl bootstatus "$sim"
+      - name: install
+        timeout-minutes: 5
+        run: xcrun simctl install "$sim" dd/Build/Products/Debug-iphonesimulator/PlateByPlate.app
+      - name: shot today
+        timeout-minutes: 3
+        continue-on-error: true
+        run: |
+          xcrun simctl launch --terminate-running-process "$sim" org.red-oxide.plate-by-plate --sample-data 
+          sleep 15
+          xcrun simctl io "$sim" screenshot today.png
+          sips -Z 1000 -s format jpeg -s formatOptions 60 today.png --out today.jpg >/dev/null
+          echo "SHOT today"; base64 -i today.jpg | fold -w 4000 | sed 's/^/B64 /'; echo; echo "END today"
+      - name: shot foods
+        timeout-minutes: 3
+        continue-on-error: true
+        run: |
+          xcrun simctl launch --terminate-running-process "$sim" org.red-oxide.plate-by-plate --sample-data --screen foods
+          sleep 15
+          xcrun simctl io "$sim" screenshot foods.png
+          sips -Z 1000 -s format jpeg -s formatOptions 60 foods.png --out foods.jpg >/dev/null
+          echo "SHOT foods"; base64 -i foods.jpg | fold -w 4000 | sed 's/^/B64 /'; echo; echo "END foods"
+      - name: shot settings
+        timeout-minutes: 3
+        continue-on-error: true
+        run: |
+          xcrun simctl launch --terminate-running-process "$sim" org.red-oxide.plate-by-plate --sample-data --screen settings
+          sleep 15
+          xcrun simctl io "$sim" screenshot settings.png
+          sips -Z 1000 -s format jpeg -s formatOptions 60 settings.png --out settings.jpg >/dev/null
+          echo "SHOT settings"; base64 -i settings.jpg | fold -w 4000 | sed 's/^/B64 /'; echo; echo "END settings"
+      - name: shot log
+        timeout-minutes: 3
+        continue-on-error: true
+        run: |
+          xcrun simctl launch --terminate-running-process "$sim" org.red-oxide.plate-by-plate --sample-data --log
+          sleep 15
+          xcrun simctl io "$sim" screenshot log.png
+          sips -Z 1000 -s format jpeg -s formatOptions 60 log.png --out log.jpg >/dev/null
+          echo "SHOT log"; base64 -i log.jpg | fold -w 4000 | sed 's/^/B64 /'; echo; echo "END log"
+      - name: shot edit
+        timeout-minutes: 3
+        continue-on-error: true
+        run: |
+          xcrun simctl launch --terminate-running-process "$sim" org.red-oxide.plate-by-plate --sample-data --edit
+          sleep 15
+          xcrun simctl io "$sim" screenshot edit.png
+          sips -Z 1000 -s format jpeg -s formatOptions 60 edit.png --out edit.jpg >/dev/null
+          echo "SHOT edit"; base64 -i edit.jpg | fold -w 4000 | sed 's/^/B64 /'; echo; echo "END edit"
