@@ -1,0 +1,30 @@
+name: UI check
+on:
+  push:
+    branches: [ui-check]
+permissions:
+  contents: read
+jobs:
+  shots:
+    runs-on: xcode-27
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - run: brew install xcodegen && xcodegen
+      - run: |
+          set -eo pipefail
+          sed -i '' 's/@State private var isLogging = false/@State private var isLogging = CommandLine.arguments.contains("--log")/' PlateByPlate/Views/TodayView.swift
+          sed -i '' 's|      .sheet(item: $edited) { entry in|      .onAppear { if CommandLine.arguments.contains("--edit") { edited = entries.last } }\n&|' PlateByPlate/Views/TodayView.swift
+          sim=$(xcrun simctl list devices available --json | jq -r '[.devices[][] | select(.name | startswith("iPhone"))][0].udid')
+          xcodebuild build -project PlateByPlate.xcodeproj -scheme PlateByPlate -destination "id=$sim" -derivedDataPath dd CODE_SIGNING_ALLOWED=NO | grep -E 'error|warning: |BUILD' || true
+          xcrun simctl boot "$sim" || true
+          xcrun simctl bootstatus "$sim" -b
+          xcrun simctl install "$sim" dd/Build/Products/Debug-iphonesimulator/PlateByPlate.app
+          shot() { name=$1; shift
+            xcrun simctl terminate "$sim" org.red-oxide.plate-by-plate 2>/dev/null || true
+            xcrun simctl launch "$sim" org.red-oxide.plate-by-plate --sample-data "$@"; sleep 8
+            xcrun simctl io "$sim" screenshot "$name.png"
+            sips -Z 1000 -s format jpeg -s formatOptions 60 "$name.png" --out "$name.jpg" >/dev/null
+            echo "SHOT $name"; base64 -i "$name.jpg" | fold -w 4000 | sed 's/^/B64 /'; echo "END $name"; }
+          shot today; shot foods --screen foods; shot settings --screen settings; shot log --log; shot edit --edit
+          xcrun simctl ui "$sim" appearance dark; shot dark
