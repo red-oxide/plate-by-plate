@@ -7,6 +7,7 @@
 # XcodeGen generates these from project.yml.
 *.xcodeproj
 PlateByPlate/Info.plist
+PlateByPlate/PlateByPlate.entitlements
 build/
 # `swift test` (Packages/PlateCore).
 .build/

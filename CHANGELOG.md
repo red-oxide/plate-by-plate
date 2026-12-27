@@ -18,4 +18,6 @@ starting at 0 (26.0.0, then 26.0.1 for a fix, 26.1.0, and 27.0.0 in January).
 - Every nutrient Apple Health keeps, plus trans fat and added sugar.
 - `plated`, the server: MCP tools to log, list, fix and delete food, to save the
   foods you eat often and to log Mealie recipes, with a NixOS module and the API
-  the app will sync with.
+  the app syncs with.
+- The iPhone app: a day's food and totals, logging by hand, from a saved food or
+  from a Mealie recipe, syncing with the server, and saving to Apple Health.

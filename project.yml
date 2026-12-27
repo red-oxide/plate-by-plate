@@ -36,6 +36,7 @@ targets:
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
     dependencies:
       - package: PlateCore
+      - sdk: HealthKit.framework
     info:
       path: PlateByPlate/Info.plist
       properties:
@@ -46,6 +47,22 @@ targets:
         UILaunchScreen: {}
         UISupportedInterfaceOrientations:
           - UIInterfaceOrientationPortrait
+        # For what an assistant logged while the app was closed.
+        UIBackgroundModes: [fetch]
+        BGTaskSchedulerPermittedIdentifiers: [
+          org.red-oxide.plate-by-plate.refresh,
+        ]
+        NSHealthUpdateUsageDescription: Plate by Plate saves the food you log, with its nutrition, to Apple Health.
+        # The App Store wants one from every app that uses Health.
+        NSHealthShareUsageDescription: Plate by Plate doesn't read anything from Apple Health.
+        # Only HTTPS, through iOS, which is exempt, so TestFlight doesn't ask
+        # about encryption on every build.
+        ITSAppUsesNonExemptEncryption: false
+    entitlements:
+      path: PlateByPlate/PlateByPlate.entitlements
+      properties:
+        com.apple.developer.healthkit: true
+        com.apple.developer.healthkit.access: []
 
 schemes:
   PlateByPlate:

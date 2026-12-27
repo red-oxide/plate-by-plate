@@ -56,6 +56,12 @@ public struct LogEntry: Codable, Hashable, Identifiable, Sendable {
     copy.version = version + 1
     return copy
   }
+
+  func renumbered(_ version: Int) -> LogEntry {
+    var copy = self
+    copy.version = version
+    return copy
+  }
 }
 
 extension Sequence<LogEntry> {

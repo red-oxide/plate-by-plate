@@ -5,12 +5,12 @@ SPDX-License-Identifier: MPL-2.0
 
 # Plate by Plate
 
-A food tracker for iPhone that an AI assistant can log to over MCP. Early days: the server works, and the app is still an empty screen.
+A food tracker for iPhone that an AI assistant can log to over MCP. It's new: the server and the app both work, and neither has a release yet.
 
-## Plan
+## What it is
 
-- **Server** (`plated`, works now): MCP tools to log, list, fix and delete food, and to save the foods you eat often. You run it yourself.
-- **iPhone app**: today's food with calorie, protein and sodium totals, logged by hand, from a saved food or from a [Mealie](https://mealie.io) recipe. It gets what the server logged and saves it all to Apple Health.
+- **Server** (`plated`): MCP tools to log, list, fix and delete food, and to save the foods you eat often. You run it yourself.
+- **iPhone app**: today's food with calorie, protein and sodium totals, logged by hand, from a saved food or from a [Mealie](https://mealie.io) recipe. It syncs with the server and saves everything to Apple Health. Without a server, everything stays on the phone.
 
 ## How food is kept
 
@@ -22,7 +22,7 @@ A food tracker for iPhone that an AI assistant can log to over MCP. Early days: 
 
 ## Server
 
-`plated` keeps the log in SQLite. Assistants use it at `/mcp` (Streamable HTTP), and the app will sync over `/api/v1`. Both send a token, `Authorization: Bearer …`; without it only `/health` answers. It speaks plain HTTP, so put it behind a reverse proxy with TLS.
+`plated` keeps the log in SQLite. Assistants use it at `/mcp` (Streamable HTTP), and the app syncs over `/api/v1`. Both send a token, `Authorization: Bearer …`; without it only `/health` answers. It speaks plain HTTP, so put it behind a reverse proxy with TLS.
 
 On NixOS, with this flake's `nixosModules.default`:
 
@@ -71,6 +71,9 @@ Needs Xcode and [XcodeGen](https://github.com/yonaskolb/XcodeGen):
 just open      # xcodegen, then open PlateByPlate.xcodeproj
 ```
 
+To look around without logging anything, run it with the arguments
+`--sample-data` and, for another tab, `--screen foods` (debug builds only).
+
 Set your team under Signing & Capabilities, or `DEVELOPMENT_TEAM` in
 `project.yml`.
 
@@ -89,7 +92,10 @@ Packages/PlateCore/    pure-Swift logic + XCTest
   Mealie.swift         recipes from a Mealie server
   ServerAddress.swift  cleans up a server address typed into Settings
   JSON.swift           how foods and entries are written as JSON
-PlateByPlate/          the app
+  Library.swift        everything the phone keeps
+  Sync.swift           syncing it with the server
+  Drafts.swift         amounts while they're being typed
+PlateByPlate/          the app: AppModel, Services (Health, web, keychain), Views
 crates/plated/         the server
 modules/nixos.nix      its NixOS module (services.plated)
 fixtures/              what the app and the server have to agree on; both test it
@@ -113,7 +119,9 @@ Nix inputs are pinned with [tack](https://github.com/manic-systems/tack) in
 `update-pins` workflow relocks them daily and commits the new lock to master.
 
 Changes are recorded in [CHANGELOG.md](CHANGELOG.md). Versions are calendar
-versions, `YY.MINOR.PATCH`.
+versions, `YY.MINOR.PATCH`. Pushing a tag, `vYY.MINOR.PATCH`, builds the app and
+uploads it to TestFlight (`.github/workflows/testflight.yml`, which lists the
+secrets it needs).
 
 ## License
 
