@@ -71,11 +71,14 @@ final class LogTests: XCTestCase {
   }
 
   func testFormatting() {
-    let nutrition = Nutrition([.calories: 1234.4, .fat: 1.25, .protein: 25.5, .sodium: 0.4])
+    let nutrition = Nutrition([
+      .calories: 1234.4, .fat: 1.25, .protein: 25.5, .sodium: 0.4, .copper: 0.05,
+    ])
     let english = Locale(identifier: "en_US")
     XCTAssertEqual(nutrition.format(.calories, locale: english), "1,234 cal")
     XCTAssertEqual(nutrition.format(.fat, locale: english), "1.2 g")
-    XCTAssertEqual(nutrition.format(.sodium, locale: english), "0 mg")
+    XCTAssertEqual(nutrition.format(.sodium, locale: english), "0.4 mg")
+    XCTAssertEqual(nutrition.format(.copper, locale: english), "0.05 mg")
     XCTAssertNil(nutrition.format(.sugar, locale: english))
   }
 
@@ -92,7 +95,7 @@ final class LogTests: XCTestCase {
   }
 
   func testJSONSkipsNutrientsItDoesNotKnow() throws {
-    let json = #"{"calories": 300, "caffeine": 95, "fat": -1}"#
+    let json = #"{"calories": 300, "ketchup": 95, "fat": -1}"#
     XCTAssertEqual(
       try PlateJSON.decoder().decode(Nutrition.self, from: Data(json.utf8)),
       Nutrition([.calories: 300]))

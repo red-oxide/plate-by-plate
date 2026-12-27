@@ -1,7 +1,18 @@
 {
   "$declared": {
     "devfmt": "github:red-oxide/devfmt",
-    "nixpkgs": "github:nixos/nixpkgs/nixos-unstable"
+    "nixpkgs": "github:nixos/nixpkgs/nixos-unstable",
+    "crane": "github:ipetkov/crane",
+    "fenix": "github:nix-community/fenix"
+  },
+  "crane": {
+    "type": "github",
+    "owner": "ipetkov",
+    "repo": "crane",
+    "rev": "d34be037e76a38deabf3b0e5605781e667f806f0",
+    "narHash": "sha256-nyuiKlVSUR0uSPxoChkjRiOyr9zib9OAqIDFeCLYntU=",
+    "lastModified": 1797626930,
+    "public": true
   },
   "devfmt": {
     "type": "github",
@@ -10,6 +21,15 @@
     "rev": "3491a8a522674f2c2fcef090115e92ec78f39bba",
     "narHash": "sha256-JNPb9Ekzb17tUViAr3eH5RhrWaMkKxa792cF7LIy4Xg=",
     "lastModified": 1798349663,
+    "public": true
+  },
+  "fenix": {
+    "type": "github",
+    "owner": "nix-community",
+    "repo": "fenix",
+    "rev": "c29c9fd2322467c490bd254fbc8bd44c25051aa3",
+    "narHash": "sha256-1ho33fVBwXYfoSXGH1KFuC+WZP7ZDdOdvb2LL6IYo8I=",
+    "lastModified": 1798288973,
     "public": true
   },
   "nixpkgs": {

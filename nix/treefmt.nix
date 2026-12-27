@@ -5,6 +5,7 @@
 # Markdown, JSON, YAML).
 _: {
   perSystem.treefmt.devfmt = {
+    rust.enable = true;
     swift.enable = true;
     xml.enable = true;
   };

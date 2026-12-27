@@ -22,6 +22,22 @@ open: project
 build: project
     xcodebuild build -project PlateByPlate.xcodeproj -scheme PlateByPlate -destination 'generic/platform=iOS Simulator' -configuration Debug CODE_SIGNING_ALLOWED=NO
 
+# Build the server
+build-server:
+    cargo build --workspace
+
+# Run the server's tests
+test-server:
+    cargo test --workspace
+
+# Lint the server with Clippy, warnings as errors (as CI does)
+lint-server:
+    cargo clippy --workspace --all-targets -- -D warnings
+
+# Check the server's dependencies: advisories, licenses, duplicates and sources
+deny:
+    cargo deny check
+
 # Run the unit tests of PlateCore with SwiftPM: no Xcode or simulator (Linux or macOS)
 test:
     swift test --package-path Packages/PlateCore
@@ -30,11 +46,11 @@ test:
 test-app: project
     xcodebuild test -project PlateByPlate.xcodeproj -scheme PlateByPlate -destination "id=$(xcrun simctl list devices available --json | jq -r '[.devices[][] | select(.name | startswith("iPhone"))][0].udid')" -configuration Debug CODE_SIGNING_ALLOWED=NO
 
-# Check formatting and licensing
+# Run the flake checks: the server, its module in a VM, formatting and licensing
 check:
     nix flake check
 
-# Format Swift, Nix and the other configured files
+# Format Swift, Rust, Nix and the other configured files
 fmt:
     nix fmt
 

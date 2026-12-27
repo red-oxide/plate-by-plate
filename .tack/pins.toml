@@ -7,6 +7,14 @@
 [inputs.nixpkgs]
 url = "github:nixos/nixpkgs/nixos-unstable"
 
+# The server's build (crane) and Rust toolchain (fenix).
+[inputs.crane]
+url = "github:ipetkov/crane"
+
+[inputs.fenix]
+follows = { nixpkgs = "nixpkgs" }
+url     = "github:nix-community/fenix"
+
 # devfmt formats with this flake's pkgs; its own nixpkgs is only for its checks.
 [inputs.devfmt]
 url = "github:red-oxide/devfmt"

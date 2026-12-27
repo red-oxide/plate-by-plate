@@ -1,0 +1,172 @@
+[
+  {
+    "text": "300 kcal",
+    "nutrient": "calories",
+    "amount": 300
+  },
+  {
+    "text": "300",
+    "nutrient": "calories",
+    "amount": 300
+  },
+  {
+    "text": "~300 Calories",
+    "nutrient": "calories",
+    "amount": 300
+  },
+  {
+    "text": "418.4 kJ",
+    "nutrient": "calories",
+    "amount": 100
+  },
+  {
+    "text": "300 kcal - approx",
+    "nutrient": "calories",
+    "amount": 300
+  },
+  {
+    "text": "300 (approx)",
+    "nutrient": "calories",
+    "amount": 300
+  },
+  {
+    "text": "1,234 mg",
+    "nutrient": "sodium",
+    "amount": 1234
+  },
+  {
+    "text": "12,345.6 mg",
+    "nutrient": "sodium",
+    "amount": 12345.6
+  },
+  {
+    "text": "1.2 g",
+    "nutrient": "sodium",
+    "amount": 1200
+  },
+  {
+    "text": "630",
+    "nutrient": "sodium",
+    "amount": 630
+  },
+  {
+    "text": "0,125 g",
+    "nutrient": "sodium",
+    "amount": 125
+  },
+  {
+    "text": "500 µg",
+    "nutrient": "sodium",
+    "amount": 0.5
+  },
+  {
+    "text": "500 μg",
+    "nutrient": "sodium",
+    "amount": 0.5
+  },
+  {
+    "text": "0.3 g",
+    "nutrient": "fat",
+    "amount": 0.3
+  },
+  {
+    "text": "1,5 g",
+    "nutrient": "fat",
+    "amount": 1.5
+  },
+  {
+    "text": "0,125 g",
+    "nutrient": "fat",
+    "amount": 0.125
+  },
+  {
+    "text": "33g",
+    "nutrient": "protein",
+    "amount": 33
+  },
+  {
+    "text": "33 grams protein",
+    "nutrient": "protein",
+    "amount": 33
+  },
+  {
+    "text": "90 mcg RAE",
+    "nutrient": "vitaminA",
+    "amount": 90
+  },
+  {
+    "text": "0.09 mg",
+    "nutrient": "vitaminA",
+    "amount": 90
+  },
+  {
+    "text": "2.4",
+    "nutrient": "vitaminB12",
+    "amount": 2.4
+  },
+  {
+    "text": "0.5 l",
+    "nutrient": "water",
+    "amount": 500
+  },
+  {
+    "text": "250 mL",
+    "nutrient": "water",
+    "amount": 250
+  },
+  {
+    "text": "",
+    "nutrient": "calories",
+    "amount": null
+  },
+  {
+    "text": "unknown",
+    "nutrient": "calories",
+    "amount": null
+  },
+  {
+    "text": "12 cups",
+    "nutrient": "protein",
+    "amount": null
+  },
+  {
+    "text": "250 g",
+    "nutrient": "water",
+    "amount": null
+  },
+  {
+    "text": "5 kcal",
+    "nutrient": "fat",
+    "amount": null
+  },
+  {
+    "text": "400 IU",
+    "nutrient": "vitaminD",
+    "amount": null
+  },
+  {
+    "text": "10% DV",
+    "nutrient": "iron",
+    "amount": null
+  },
+  {
+    "text": "0.5-1 g",
+    "nutrient": "sodium",
+    "amount": null
+  },
+  {
+    "text": "10 – 12 g",
+    "nutrient": "protein",
+    "amount": null
+  },
+  {
+    "text": "1/2 g",
+    "nutrient": "fat",
+    "amount": null
+  },
+  {
+    "text": "1 1/2 g",
+    "nutrient": "fat",
+    "amount": null
+  }
+]
