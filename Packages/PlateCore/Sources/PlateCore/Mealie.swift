@@ -67,3 +67,32 @@ public struct MealieRecipe: Decodable, Identifiable, Sendable {
     nutrition = Nutrition(amounts)
   }
 }
+
+/// Asks a Mealie server for recipes.
+public struct MealieClient: Sendable {
+  private let server: any Transport
+
+  public init(_ server: some Transport) { self.server = server }
+
+  /// Recipes that match a search; the first ones by name without one.
+  public func search(_ text: String) async throws -> [MealieRecipeSummary] {
+    var query = ["perPage": "30", "orderBy": "name", "orderDirection": "asc"]
+    if !text.isEmpty { query["search"] = text }
+    let page: MealieRecipePage = try await get("api/recipes", query)
+    return page.items
+  }
+
+  public func recipe(_ slug: String) async throws -> MealieRecipe {
+    try await get("api/recipes/\(slug)")
+  }
+
+  private func get<T: Decodable>(_ path: String, _ query: [String: String] = [:]) async throws -> T
+  {
+    let answer = try await server.send(ServerRequest(.get, path, query: query))
+    guard answer.status == 200 else { throw ServerProblem(answer.status) }
+    guard let value = try? JSONDecoder().decode(T.self, from: answer.body) else {
+      throw ServerProblem.unreadable
+    }
+    return value
+  }
+}

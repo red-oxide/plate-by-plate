@@ -199,7 +199,7 @@ public struct Nutrition: Hashable, Codable, Sendable {
   }
 
   /// "1,234" is a thousand and some; "1,5" is one and a half, and "0,125" an eighth.
-  private static func number(_ text: String) -> Double? {
+  static func number(_ text: String) -> Double? {
     var digits = text
     while let last = digits.last, !last.isNumber { digits.removeLast() }
     if digits.wholeMatch(of: #/[1-9]\d{0,2}(,\d{3})+(\.\d+)?/#) != nil {

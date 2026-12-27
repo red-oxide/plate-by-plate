@@ -38,6 +38,12 @@ public struct SavedFood: Codable, Hashable, Identifiable, Sendable {
     return copy
   }
 
+  func renumbered(_ version: Int) -> SavedFood {
+    var copy = self
+    copy.version = version
+    return copy
+  }
+
   /// Whether every word of the search starts a word of the name, brand or a nickname, whatever
   /// the case and accents. An empty search matches everything.
   public func matches(_ search: String) -> Bool {
