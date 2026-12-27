@@ -3,7 +3,7 @@ on:
   push:
     branches: [ui-check]
 permissions:
-  contents: read
+  contents: write
 jobs:
   shots:
     runs-on: xcode-27
@@ -37,47 +37,66 @@ jobs:
         timeout-minutes: 5
         run: xcrun simctl install "$sim" dd/Build/Products/Debug-iphonesimulator/PlateByPlate.app
       - name: shot today
-        timeout-minutes: 3
+        timeout-minutes: 6
         continue-on-error: true
         run: |
           xcrun simctl launch --terminate-running-process "$sim" org.red-oxide.plate-by-plate --sample-data 
-          sleep 15
+          sleep 12
           xcrun simctl io "$sim" screenshot today.png
           sips -Z 1000 -s format jpeg -s formatOptions 60 today.png --out today.jpg >/dev/null
-          echo "SHOT today"; base64 -i today.jpg | fold -w 4000 | sed 's/^/B64 /'; echo; echo "END today"
+          mkdir -p /tmp/out && cp today.jpg /tmp/out/
+          cd /tmp/out && git init -q 2>/dev/null; git checkout -q -B ui-shots; git add -A
+          git -c user.name=ci -c user.email=ci@localhost commit -qm "temp: screenshots"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" ui-shots
       - name: shot foods
-        timeout-minutes: 3
+        timeout-minutes: 6
         continue-on-error: true
         run: |
           xcrun simctl launch --terminate-running-process "$sim" org.red-oxide.plate-by-plate --sample-data --screen foods
-          sleep 15
+          sleep 12
           xcrun simctl io "$sim" screenshot foods.png
           sips -Z 1000 -s format jpeg -s formatOptions 60 foods.png --out foods.jpg >/dev/null
-          echo "SHOT foods"; base64 -i foods.jpg | fold -w 4000 | sed 's/^/B64 /'; echo; echo "END foods"
+          mkdir -p /tmp/out && cp foods.jpg /tmp/out/
+          cd /tmp/out && git init -q 2>/dev/null; git checkout -q -B ui-shots; git add -A
+          git -c user.name=ci -c user.email=ci@localhost commit -qm "temp: screenshots"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" ui-shots
       - name: shot settings
-        timeout-minutes: 3
+        timeout-minutes: 6
         continue-on-error: true
         run: |
           xcrun simctl launch --terminate-running-process "$sim" org.red-oxide.plate-by-plate --sample-data --screen settings
-          sleep 15
+          sleep 12
           xcrun simctl io "$sim" screenshot settings.png
           sips -Z 1000 -s format jpeg -s formatOptions 60 settings.png --out settings.jpg >/dev/null
-          echo "SHOT settings"; base64 -i settings.jpg | fold -w 4000 | sed 's/^/B64 /'; echo; echo "END settings"
+          mkdir -p /tmp/out && cp settings.jpg /tmp/out/
+          cd /tmp/out && git init -q 2>/dev/null; git checkout -q -B ui-shots; git add -A
+          git -c user.name=ci -c user.email=ci@localhost commit -qm "temp: screenshots"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" ui-shots
       - name: shot log
-        timeout-minutes: 3
+        timeout-minutes: 6
         continue-on-error: true
         run: |
           xcrun simctl launch --terminate-running-process "$sim" org.red-oxide.plate-by-plate --sample-data --log
-          sleep 15
+          sleep 12
           xcrun simctl io "$sim" screenshot log.png
           sips -Z 1000 -s format jpeg -s formatOptions 60 log.png --out log.jpg >/dev/null
-          echo "SHOT log"; base64 -i log.jpg | fold -w 4000 | sed 's/^/B64 /'; echo; echo "END log"
+          mkdir -p /tmp/out && cp log.jpg /tmp/out/
+          cd /tmp/out && git init -q 2>/dev/null; git checkout -q -B ui-shots; git add -A
+          git -c user.name=ci -c user.email=ci@localhost commit -qm "temp: screenshots"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" ui-shots
       - name: shot edit
-        timeout-minutes: 3
+        timeout-minutes: 6
         continue-on-error: true
         run: |
           xcrun simctl launch --terminate-running-process "$sim" org.red-oxide.plate-by-plate --sample-data --edit
-          sleep 15
+          sleep 12
           xcrun simctl io "$sim" screenshot edit.png
           sips -Z 1000 -s format jpeg -s formatOptions 60 edit.png --out edit.jpg >/dev/null
-          echo "SHOT edit"; base64 -i edit.jpg | fold -w 4000 | sed 's/^/B64 /'; echo; echo "END edit"
+          mkdir -p /tmp/out && cp edit.jpg /tmp/out/
+          cd /tmp/out && git init -q 2>/dev/null; git checkout -q -B ui-shots; git add -A
+          git -c user.name=ci -c user.email=ci@localhost commit -qm "temp: screenshots"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" ui-shots
+      - name: stop
+        if: always()
+        timeout-minutes: 2
+        run: xcrun simctl shutdown all; killall Simulator || true
