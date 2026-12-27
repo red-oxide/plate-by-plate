@@ -72,7 +72,8 @@ final class ConnectionsTests: XCTestCase {
   }
 
   func testMealieRecipeWithoutNutrition() throws {
-    let json = #"{"id": "1", "slug": "toast", "name": null, "recipeServings": 0, "nutrition": null}"#
+    let json =
+      #"{"id": "1", "slug": "toast", "name": null, "recipeServings": 0, "nutrition": null}"#
     let recipe = try JSONDecoder().decode(MealieRecipe.self, from: Data(json.utf8))
     XCTAssertEqual(recipe.name, "toast")
     XCTAssertNil(recipe.servings)
