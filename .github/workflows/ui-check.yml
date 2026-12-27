@@ -7,96 +7,23 @@ permissions:
 jobs:
   shots:
     runs-on: xcode-27
-    timeout-minutes: 45
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v7
-      - run: brew install xcodegen && xcodegen
-      - name: patch
+      - run: brew install xcodegen && xcodegen && mkdir -p /tmp/out
+      - name: test
+        timeout-minutes: 40
         run: |
-          sed -i '' 's/@State private var isLogging = false/@State private var isLogging = CommandLine.arguments.contains("--log")/' PlateByPlate/Views/TodayView.swift
-          python3 - <<'P'
-          p="PlateByPlate/Views/TodayView.swift"; t=open(p).read(); a="      .sheet(item: $edited) { entry in"
-          assert t.count(a)==1
-          open(p,"w").write(t.replace(a,'      .onAppear { if CommandLine.arguments.contains("--edit") { edited = entries.last } }\n'+a))
-          P
           sim=$(xcrun simctl list devices available --json | jq -r '[.devices[][] | select(.name | startswith("iPhone"))][0].udid')
-          echo "sim=$sim" >> "$GITHUB_ENV"
-      - name: boot
-        timeout-minutes: 1
-        run: xcrun simctl boot "$sim"
-      - name: build
-        timeout-minutes: 12
-        run: |
-          set -o pipefail
-          xcodebuild build -project PlateByPlate.xcodeproj -scheme PlateByPlate -destination "generic/platform=iOS Simulator" -derivedDataPath dd CODE_SIGNING_ALLOWED=NO | grep -E 'error: |BUILD'
-      - name: wait for boot
-        timeout-minutes: 10
-        continue-on-error: true
-        run: xcrun simctl bootstatus "$sim"
-      - name: install
-        timeout-minutes: 5
-        run: xcrun simctl install "$sim" dd/Build/Products/Debug-iphonesimulator/PlateByPlate.app
-      - name: shot today
-        timeout-minutes: 6
-        continue-on-error: true
-        run: |
-          xcrun simctl launch --terminate-running-process "$sim" org.red-oxide.plate-by-plate --sample-data 
-          sleep 12
-          xcrun simctl io "$sim" screenshot today.png
-          sips -Z 1000 -s format jpeg -s formatOptions 60 today.png --out today.jpg >/dev/null
-          mkdir -p /tmp/out && cp today.jpg /tmp/out/
-          cd /tmp/out && git init -q 2>/dev/null; git checkout -q -B ui-shots; git add -A
-          git -c user.name=ci -c user.email=ci@localhost commit -qm "temp: screenshots"
-          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" ui-shots
-      - name: shot foods
-        timeout-minutes: 6
-        continue-on-error: true
-        run: |
-          xcrun simctl launch --terminate-running-process "$sim" org.red-oxide.plate-by-plate --sample-data --screen foods
-          sleep 12
-          xcrun simctl io "$sim" screenshot foods.png
-          sips -Z 1000 -s format jpeg -s formatOptions 60 foods.png --out foods.jpg >/dev/null
-          mkdir -p /tmp/out && cp foods.jpg /tmp/out/
-          cd /tmp/out && git init -q 2>/dev/null; git checkout -q -B ui-shots; git add -A
-          git -c user.name=ci -c user.email=ci@localhost commit -qm "temp: screenshots"
-          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" ui-shots
-      - name: shot settings
-        timeout-minutes: 6
-        continue-on-error: true
-        run: |
-          xcrun simctl launch --terminate-running-process "$sim" org.red-oxide.plate-by-plate --sample-data --screen settings
-          sleep 12
-          xcrun simctl io "$sim" screenshot settings.png
-          sips -Z 1000 -s format jpeg -s formatOptions 60 settings.png --out settings.jpg >/dev/null
-          mkdir -p /tmp/out && cp settings.jpg /tmp/out/
-          cd /tmp/out && git init -q 2>/dev/null; git checkout -q -B ui-shots; git add -A
-          git -c user.name=ci -c user.email=ci@localhost commit -qm "temp: screenshots"
-          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" ui-shots
-      - name: shot log
-        timeout-minutes: 6
-        continue-on-error: true
-        run: |
-          xcrun simctl launch --terminate-running-process "$sim" org.red-oxide.plate-by-plate --sample-data --log
-          sleep 12
-          xcrun simctl io "$sim" screenshot log.png
-          sips -Z 1000 -s format jpeg -s formatOptions 60 log.png --out log.jpg >/dev/null
-          mkdir -p /tmp/out && cp log.jpg /tmp/out/
-          cd /tmp/out && git init -q 2>/dev/null; git checkout -q -B ui-shots; git add -A
-          git -c user.name=ci -c user.email=ci@localhost commit -qm "temp: screenshots"
-          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" ui-shots
-      - name: shot edit
-        timeout-minutes: 6
-        continue-on-error: true
-        run: |
-          xcrun simctl launch --terminate-running-process "$sim" org.red-oxide.plate-by-plate --sample-data --edit
-          sleep 12
-          xcrun simctl io "$sim" screenshot edit.png
-          sips -Z 1000 -s format jpeg -s formatOptions 60 edit.png --out edit.jpg >/dev/null
-          mkdir -p /tmp/out && cp edit.jpg /tmp/out/
-          cd /tmp/out && git init -q 2>/dev/null; git checkout -q -B ui-shots; git add -A
-          git -c user.name=ci -c user.email=ci@localhost commit -qm "temp: screenshots"
-          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" ui-shots
-      - name: stop
+          set +e
+          xcodebuild test -project PlateByPlate.xcodeproj -scheme Shots -destination "id=$sim" -parallel-testing-enabled NO CODE_SIGN_IDENTITY=- > /tmp/x.log 2>&1
+          grep -E "error: |Test Case|TEST |BUILD" /tmp/x.log | tail -60 > /tmp/out/log.txt
+      - name: keep
         if: always()
-        timeout-minutes: 2
-        run: xcrun simctl shutdown all; killall Simulator || true
+        timeout-minutes: 5
+        run: |
+          cd /tmp/out; [ -f log.txt ] || grep -E "error: |Test Case|TEST |BUILD" /tmp/x.log | tail -60 > log.txt
+          for f in *.png; do sips -Z 1100 -s format jpeg -s formatOptions 65 "$f" --out "${f%.png}.jpg"; done; rm -f *.png
+          git init -q; git checkout -q -B ui-shots; git add -A
+          git -c user.name=ci -c user.email=ci@localhost commit -qm "temp: screenshots"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" ui-shots

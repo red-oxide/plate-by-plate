@@ -64,7 +64,25 @@ targets:
         com.apple.developer.healthkit: true
         com.apple.developer.healthkit.access: []
 
+  UITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [UITests]
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        PRODUCT_BUNDLE_IDENTIFIER: org.red-oxide.plate-by-plate.uitests
+    dependencies:
+      - target: PlateByPlate
+
 schemes:
+  Shots:
+    build:
+      targets:
+        PlateByPlate: all
+        UITests: [test]
+    test:
+      targets: [UITests]
   PlateByPlate:
     build:
       targets:
