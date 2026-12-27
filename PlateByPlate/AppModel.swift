@@ -57,7 +57,8 @@ final class AppModel: LibraryHolder {
     } catch CocoaError.fileReadNoSuchFile {
       canSave = true
     } catch {
-      alert = "Your food log couldn't be read, so nothing will be saved: "
+      alert =
+        "Your food log couldn't be read, so nothing will be saved: "
         + error.localizedDescription
     }
   }
