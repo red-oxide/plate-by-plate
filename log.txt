@@ -23,3 +23,4 @@ PID   COMMAND          %CPU MEM    TIME
 2456  SpringBoard      8.0  81M+   00:14.11
 0     kernel_task      7.9  160K-  00:15.93
 2511  logd_helper      6.4  4390K- 00:01.11
+shot today: 0
