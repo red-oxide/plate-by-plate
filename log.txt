@@ -24,3 +24,5 @@ PID   COMMAND          %CPU MEM    TIME
 0     kernel_task      7.9  160K-  00:15.93
 2511  logd_helper      6.4  4390K- 00:01.11
 shot today: 0
+  PID  %CPU    RSS      TIME COMM
+ 3750   0.0 222704   0:09.44 /Users/runner/Library/Developer/CoreSimulator/Devices/60A4A74A-640F-4600-ABC5-2D85354622DE/data/Containers/Bundle/Application/EC3AEA1E-A676-48CE-AA29-619C93E11920/PlateByPlate.app/PlateByPlate
