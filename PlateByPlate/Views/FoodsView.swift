@@ -21,7 +21,7 @@ struct FoodsView: View {
           } label: {
             FoodRow(food: food)
           }
-          .foregroundStyle(.primary)
+          .tint(.primary)
         }
         .onDelete { offsets in
           for index in offsets { model.delete(.food(foods[index].id)) }

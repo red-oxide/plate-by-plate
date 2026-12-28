@@ -39,7 +39,7 @@ struct TodayView: View {
             } label: {
               EntryRow(entry: entry)
             }
-            .foregroundStyle(.primary)
+            .tint(.primary)
           }
           .onDelete { offsets in
             for index in offsets { model.delete(.entry(entries[index].id)) }
