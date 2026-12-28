@@ -40,3 +40,16 @@ PID   COMMAND          %CPU MEM    TIME
 3675  HearingWidgetExt 21.9 15M-   00:01.18
 3668  HealthBalanceWid 17.1 18M-   00:04.77
 shot log: 0
+org.red-oxide.plate-by-plate: 6193
+launch edit: 0
+== edit +10s 01:08:00
+ 1:08  up 5 mins, 1 user, load averages: 348.65 172.94 75.40
+PID   COMMAND          %CPU MEM    TIME    
+2510  diagnosticd      48.1 7125K+ 00:40.37
+2528  apsd             32.6 15M+   00:18.36
+2514  diagnosticd      29.6 2081K+ 00:24.77
+0     kernel_task      10.6 208K+  00:19.24
+2896  CalendarWidgetEx 9.4  21M-   00:11.09
+1359  diskimagesiod    8.7  48M+   01:11.21
+3197  remotemanagement 4.1  3090K+ 00:00.59
+3325  trustd           3.2  7269K  00:02.58
