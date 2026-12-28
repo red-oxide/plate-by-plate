@@ -39,3 +39,4 @@ PID   COMMAND          %CPU MEM    TIME
 3869  FitnessWidget    23.1 25M+   00:05.78
 3675  HearingWidgetExt 21.9 15M-   00:01.18
 3668  HealthBalanceWid 17.1 18M-   00:04.77
+shot log: 0
