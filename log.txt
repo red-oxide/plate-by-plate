@@ -1,0 +1,11 @@
+== built 01:04:01
+ 1:04  up 2 mins, 1 user, load averages: 34.86 18.49 7.62
+PID   COMMAND          %CPU MEM    TIME    
+423   siriactionsd     53.6 14M-   00:04.00
+1448  duetexpertd      42.1 10M-   00:01.66
+260   storagekitd      19.7 5970K- 00:01.87
+1     launchd          8.6  20M    00:04.70
+126   diskarbitrationd 7.6  3617K  00:00.73
+123   mds              6.0  47M    00:01.93
+201   authd            3.8  4081K+ 00:00.31
+2025  top              2.3  3345K+ 00:00.14
