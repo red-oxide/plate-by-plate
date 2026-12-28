@@ -23,16 +23,16 @@ jobs:
           push() { (cd /tmp/out; git add -A; git commit -qm temp; t 60 git push -qf "$REMOTE" ui-shots); }
           shot() { t 90 xcrun simctl io "$sim" screenshot "/tmp/$1.png" >/dev/null 2>&1; echo "shot $1: $?" >> /tmp/out/log.txt; [ -f "/tmp/$1.png" ] && sips -Z 1100 -s format jpeg -s formatOptions 65 "/tmp/$1.png" --out "/tmp/out/$1.jpg" >/dev/null; }
           run() { t 120 xcrun simctl launch --terminate-running-process "$sim" "${@:2}" >> /tmp/out/log.txt 2>&1; echo "launch $1: $?" >> /tmp/out/log.txt; sleep 10; note "$1 +10s"; shot "$1"; push; }
+          sed -i '' 's/@State private var isLogging = false/@State private var isLogging = CommandLine.arguments.contains("--log")/; s/@State private var edited: LogEntry?/@State private var edited: LogEntry? = CommandLine.arguments.contains("--edit") ? LogEntry(date: .now, name: "Bean burritos", servings: 2, nutrition: Nutrition([.calories: 300, .protein: 13, .sodium: 630])) : nil/' PlateByPlate/Views/TodayView.swift
           xcodebuild build -project PlateByPlate.xcodeproj -scheme PlateByPlate -destination "generic/platform=iOS Simulator" -derivedDataPath dd CODE_SIGNING_ALLOWED=NO > /tmp/x.log 2>&1
           note built
-          t 60 xcrun simctl boot "$sim"; t 400 xcrun simctl bootstatus "$sim" >/dev/null; note booted
-          sleep 150; note settled
-          t 200 xcrun simctl install "$sim" dd/Build/Products/Debug-iphonesimulator/PlateByPlate.app; note installed
-          run control com.apple.Preferences
+          t 60 xcrun simctl boot "$sim"; t 400 xcrun simctl bootstatus "$sim" >/dev/null
+          t 900 xcrun simctl install "$sim" dd/Build/Products/Debug-iphonesimulator/PlateByPlate.app; echo "install: $? $(date -u +%T)" >> /tmp/out/log.txt; push
           app=org.red-oxide.plate-by-plate
           run today $app --sample-data
-          sleep 30; note "today +60s"
-          pid=$(pgrep -x PlateByPlate); t 40 sample "$pid" 3 -file /tmp/out/sample.txt >/dev/null 2>&1; push
+          pid=$(pgrep -x PlateByPlate); ps -o pid,pcpu,rss,time,comm -p "$pid" >> /tmp/out/log.txt; t 60 sample "$pid" 2 -file /tmp/out/sample.txt >/dev/null 2>&1; push
+          run log $app --sample-data --log
+          run edit $app --sample-data --edit
           run foods $app --sample-data --screen foods
           run settings $app --sample-data --screen settings
           t 60 xcrun simctl shutdown all
