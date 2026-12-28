@@ -26,3 +26,16 @@ PID   COMMAND          %CPU MEM    TIME
 shot today: 0
   PID  %CPU    RSS      TIME COMM
  3750   0.0 222704   0:09.44 /Users/runner/Library/Developer/CoreSimulator/Devices/60A4A74A-640F-4600-ABC5-2D85354622DE/data/Containers/Bundle/Application/EC3AEA1E-A676-48CE-AA29-619C93E11920/PlateByPlate.app/PlateByPlate
+org.red-oxide.plate-by-plate: 5438
+launch log: 0
+== log +10s 01:07:43
+ 1:07  up 5 mins, 1 user, load averages: 344.93 163.09 70.25
+PID   COMMAND          %CPU MEM    TIME    
+2510  diagnosticd      41.6 7237K- 00:32.50
+4738  SleepWidgetExten 29.9 11M+   00:03.81
+2896  CalendarWidgetEx 26.5 19M-   00:04.54
+2514  diagnosticd      25.9 2065K  00:19.90
+2528  apsd             25.9 13M+   00:13.36
+3869  FitnessWidget    23.1 25M+   00:05.78
+3675  HearingWidgetExt 21.9 15M-   00:01.18
+3668  HealthBalanceWid 17.1 18M-   00:04.77
