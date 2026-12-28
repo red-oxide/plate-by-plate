@@ -7,23 +7,33 @@ permissions:
 jobs:
   shots:
     runs-on: xcode-27
-    timeout-minutes: 60
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v7
       - run: brew install xcodegen && xcodegen && mkdir -p /tmp/out
-      - name: test
-        timeout-minutes: 40
+      - name: measure
+        env:
+          REMOTE: https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}
         run: |
-          sim=$(xcrun simctl list devices available --json | jq -r '[.devices[][] | select(.name | startswith("iPhone"))][0].udid')
           set +e
-          xcodebuild test -project PlateByPlate.xcodeproj -scheme Shots -destination "id=$sim" -parallel-testing-enabled NO CODE_SIGN_IDENTITY=- > /tmp/x.log 2>&1
-          grep -E "error: |Test Case|TEST |BUILD" /tmp/x.log | tail -60 > /tmp/out/log.txt
-      - name: keep
-        if: always()
-        timeout-minutes: 5
-        run: |
-          cd /tmp/out; [ -f log.txt ] || grep -E "error: |Test Case|TEST |BUILD" /tmp/x.log | tail -60 > log.txt
-          for f in *.png; do sips -Z 1100 -s format jpeg -s formatOptions 65 "$f" --out "${f%.png}.jpg"; done; rm -f *.png
-          git init -q; git checkout -q -B ui-shots; git add -A
-          git -c user.name=ci -c user.email=ci@localhost commit -qm "temp: screenshots"
-          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" ui-shots
+          sim=$(xcrun simctl list devices available --json | jq -r '[.devices[][] | select(.name | startswith("iPhone"))][0].udid')
+          cd /tmp/out; git init -q; git checkout -q -B ui-shots; git config user.name ci; git config user.email ci@localhost; cd - >/dev/null
+          t() { s=$1; shift; perl -e 'alarm shift; exec @ARGV' "$s" "$@"; }
+          note() { { echo "== $1 $(date -u +%T)"; uptime; top -l 2 -s 2 -n 8 -o cpu -stats pid,command,cpu,mem,time | tail -9; } >> /tmp/out/log.txt; push; }
+          push() { (cd /tmp/out; git add -A; git commit -qm temp; t 60 git push -qf "$REMOTE" ui-shots); }
+          shot() { t 90 xcrun simctl io "$sim" screenshot "/tmp/$1.png" >/dev/null 2>&1; echo "shot $1: $?" >> /tmp/out/log.txt; [ -f "/tmp/$1.png" ] && sips -Z 1100 -s format jpeg -s formatOptions 65 "/tmp/$1.png" --out "/tmp/out/$1.jpg" >/dev/null; }
+          run() { t 120 xcrun simctl launch --terminate-running-process "$sim" "${@:2}" >> /tmp/out/log.txt 2>&1; echo "launch $1: $?" >> /tmp/out/log.txt; sleep 10; note "$1 +10s"; shot "$1"; push; }
+          xcodebuild build -project PlateByPlate.xcodeproj -scheme PlateByPlate -destination "generic/platform=iOS Simulator" -derivedDataPath dd CODE_SIGNING_ALLOWED=NO > /tmp/x.log 2>&1
+          note built
+          t 60 xcrun simctl boot "$sim"; t 400 xcrun simctl bootstatus "$sim" >/dev/null; note booted
+          sleep 150; note settled
+          t 200 xcrun simctl install "$sim" dd/Build/Products/Debug-iphonesimulator/PlateByPlate.app; note installed
+          run control com.apple.Preferences
+          app=org.red-oxide.plate-by-plate
+          run today $app --sample-data
+          sleep 30; note "today +60s"
+          pid=$(pgrep -x PlateByPlate); t 40 sample "$pid" 3 -file /tmp/out/sample.txt >/dev/null 2>&1; push
+          run foods $app --sample-data --screen foods
+          run settings $app --sample-data --screen settings
+          t 60 xcrun simctl shutdown all
+          push
